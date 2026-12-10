@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ruang Peluk Jarak Jauh</title>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0f1024;
+      background-image:
+        radial-gradient(circle at 20% 22%, rgba(251, 191, 36, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 80% 76%, rgba(244, 114, 182, 0.15) 0%, transparent 45%),
+        linear-gradient(155deg, #0f1024 0%, #171532 50%, #231938 100%);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* ================= BINTANG LATAR CSS MURNI ================= */
+    .css-stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 248, 225, 0.85), transparent),
+        radial-gradient(1.2px 1.2px at 28% 36%, rgba(253, 230, 138, 0.7), transparent),
+        radial-gradient(1.8px 1.8px at 44% 14%, rgba(255, 255, 255, 0.75), transparent),
+        radial-gradient(1.2px 1.2px at 66% 24%, rgba(249, 168, 212, 0.65), transparent),
+        radial-gradient(1.6px 1.6px at 84% 16%, rgba(255, 248, 225, 0.8), transparent),
+        radial-gradient(1.3px 1.3px at 18% 72%, rgba(255, 255, 255, 0.65), transparent),
+        radial-gradient(1.5px 1.5px at 36% 84%, rgba(253, 230, 138, 0.7), transparent),
+        radial-gradient(1.2px 1.2px at 58% 78%, rgba(255, 248, 225, 0.6), transparent),
+        radial-gradient(1.7px 1.7px at 78% 68%, rgba(249, 168, 212, 0.7), transparent),
+        radial-gradient(1.4px 1.4px at 91% 48%, rgba(255, 248, 225, 0.75), transparent);
+      animation: starTwinkle 5s ease-in-out infinite alternate;
+    }
+
+    @keyframes starTwinkle {
+      0%   { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+
+    /* ================= KANVAS PARTIKEL ================= */
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ================= PERMUKAAN KACA RINGAN ================= */
+    .glass {
+      background: rgba(18, 17, 40, 0.84);
+      border: 1px solid rgba(255, 236, 209, 0.18);
+      box-shadow: 0 10px 28px rgba(5, 6, 18, 0.45);
+    }
+
+    /* ================= BILAH NAVIGASI ATAS ================= */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      pointer-events: none;
+    }
+
+    .top-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100% - 196px);
+      pointer-events: auto;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      pointer-events: auto;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #f1f5f9;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 10px #fbbf24;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .live-dot.detected {
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+      transform: scale(1.18);
+    }
+
+    .live-dot.wave-gold {
+      background: #fbbf24;
+      box-shadow: 0 0 14px #fbbf24;
+      transform: scale(1.25);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.16s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(34, 28, 66, 0.9);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn.active-state {
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.58);
+      background: rgba(251, 191, 36, 0.16);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    /* ================= KARTU PESAN TENGAH ================= */
+    .center-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 76px 18px 98px;
+      pointer-events: none;
+    }
+
+    .message-card {
+      width: 100%;
+      max-width: 540px;
+      border-radius: 26px;
+      padding: 28px 30px 24px;
+      text-align: center;
+      background: rgba(20, 18, 44, 0.82);
+      border: 1px solid rgba(255, 234, 206, 0.2);
+      box-shadow: 0 18px 44px rgba(4, 5, 16, 0.48);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: auto;
+    }
+
+    .message-card.fading {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+
+    .recipient-label {
+      margin: 0 0 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #fcd34d;
+    }
+
+    .comfort-quote {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', Cambria, serif;
+      font-style: italic;
+      font-size: clamp(18px, 2.8vw, 24px);
+      line-height: 1.58;
+      color: #fffbeb;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .sender-signature {
+      margin: 14px 0 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #f9a8d4;
+    }
+
+    .card-actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .next-msg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 236, 209, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+    }
+
+    .next-msg-btn:hover {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+    }
+
+    .next-msg-btn:active {
+      transform: scale(0.95);
+    }
+
+    .helper-hint {
+      margin: 13px 0 0;
+      font-size: 12.5px;
+      color: rgba(226, 232, 240, 0.72);
+      text-align: center;
+      max-width: 440px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    /* ================= BAR 4 MODE (BAWAH TENGAH) ================= */
+    .mode-bar-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 16px;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+
+    .mode-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      pointer-events: auto;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .mode-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .mode-btn.active {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+    }
+
+    /* ================= PEMUTAR MP3 LOKAL RINGKAS (KIRI BAWAH) ================= */
+    .music-dock {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 20;
+      width: 262px;
+      max-width: calc(100vw - 32px);
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: width 0.2s ease, border-radius 0.2s ease, padding 0.2s ease;
+    }
+
+    .music-dock.minimized {
+      width: auto;
+      border-radius: 999px;
+      padding: 7px 12px;
+    }
+
+    .music-dock.minimized .music-controls,
+    .music-dock.minimized .music-note {
+      display: none;
+    }
+
+    .music-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .music-track-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #fef3c7;
+    }
+
+    .music-wave-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .music-wave-dot.playing {
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+
+    .music-track-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .music-min-btn {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      font-size: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .music-min-btn:hover {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fef3c7;
+    }
+
+    .music-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mp3-play-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.2);
+      color: #fef3c7;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .mp3-play-btn:hover {
+      background: rgba(251, 191, 36, 0.32);
+    }
+
+    .mp3-play-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mp3-vol {
+      flex: 1;
+      min-width: 48px;
+      accent-color: #fbbf24;
+      cursor: pointer;
+    }
+
+    .mp3-pick-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mp3-pick-btn:hover {
+      background: rgba(244, 114, 182, 0.22);
+      border-color: rgba(244, 114, 182, 0.48);
+      color: #fff;
+    }
+
+    .music-note {
+      margin: 0;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #94a3b8;
+    }
+
+    /* ================= PREVIEW KAMERA (KANAN BAWAH) ================= */
+    .camera-dock {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .camera-frame {
+      position: relative;
+      width: 164px;
+      height: 123px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0a0b16;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    #cameraVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    #overlayCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .cam-toggle-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .cam-toggle-pill:hover {
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    /* ================= MODAL PERSONALISASI ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(8, 9, 22, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 19px;
+      color: #fffbeb;
+    }
+
+    .modal-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(10, 11, 24, 0.72);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 155px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(8, 9, 22, 0.5);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-small {
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-ghost {
+      padding: 9px 11px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      color: #fff;
+    }
+
+    .btn-save {
+      padding: 9px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #f6d38b, #f497b6);
+      color: #0f1024;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= TOAST NOTIFIKASI ================= */
+    .toast-wrap {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: calc(100vw - 28px);
+    }
+
+    .toast-wrap.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-pill {
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: #fef3c7;
+      border-color: rgba(251, 191, 36, 0.42);
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= RESPONSIF HP & LAYAR KECIL ================= */
+    @media (max-width: 900px) {
+      .music-dock {
+        bottom: 72px;
+        left: 12px;
+        width: 248px;
+      }
+
+      .camera-dock {
+        bottom: 72px;
+        right: 12px;
+      }
+
+      .camera-frame {
+        width: 124px;
+        height: 93px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .top-bar {
+        padding: 10px 12px;
+      }
+
+      .top-left {
+        max-width: calc(100% - 178px);
+        gap: 6px;
+      }
+
+      .pill-badge {
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
+
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+      }
+
+      .message-card {
+        padding: 20px 18px 18px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mode-btn {
+        padding: 8px 11px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Latar Bintang CSS Murni -->
+  <div class="css-stars" aria-hidden="true"></div>
+
+  <!-- Kanvas Partikel Interaktif -->
+  <canvas id="sceneCanvas"></canvas>
+
+  <!-- Bilah Navigasi Atas -->
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="glass pill-badge">
+        <span class="brand-dot"></span>
+        <span>Ruang Peluk</span>
+      </div>
+      <div id="trackingStatusPill" class="glass pill-badge">
+        <span id="liveDot" class="live-dot"></span>
+        <span id="trackingStatusText">👆 Mode Sentuh Layar</span>
+      </div>
+      <div id="activeModePill" class="glass pill-badge">
+        <span id="activeModeIcon">✋</span>
+        <span id="activeModeText">Cahaya</span>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <!-- Tombol Tampilkan / Minimalkan Pemutar MP3 -->
+      <button id="musicToggleBtn" type="button" class="glass icon-btn active-state" title="Tampilkan / Minimalkan Pemutar MP3" aria-label="Musik MP3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+      </button>
+
+      <!-- Tombol Dentingan Lembut -->
+      <button id="audioToggleBtn" type="button" class="glass icon-btn active-state" title="Aktifkan / Matikan Dentingan Lembut" aria-label="Suara Dentingan">
+        <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+        <svg id="iconSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+
+      <!-- Tombol Kamera Gerak Tangan -->
+      <button id="cameraToggleBtn" type="button" class="glass icon-btn" title="Nyalakan / Matikan Kamera Gerak Tangan" aria-label="Kamera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 7l-7 5 7 5V7z"></path>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+        </svg>
+      </button>
+
+      <!-- Tombol Personalisasi Pesan -->
+      <button id="editBtn" type="button" class="glass icon-btn" title="Personalisasi Nama & Pesan" aria-label="Edit Personalisasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Kartu Pesan Penyemangat di Tengah Layar -->
+  <main class="center-stage">
+    <section id="messageCard" class="message-card">
+      <p id="recipientLabel" class="recipient-label">UNTUK KAMU</p>
+      <blockquote id="comfortQuote" class="comfort-quote">
+        Pelan-pelan aja ya. Nggak usah buru-buru merasa baik-baik saja, aku temenin di sini.
+      </blockquote>
+      <p id="senderSignature" class="sender-signature">Dari aku, yang selalu ada buat kamu</p>
+      <div class="card-actions">
+        <button id="nextMessageBtn" type="button" class="next-msg-btn">Pesan Lain ↻</button>
+      </div>
+    </section>
+    <p id="helperHint" class="helper-hint">
+      Sentuh atau usap layar di mana saja untuk memunculkan cahaya hangat, atau nyalakan ikon kamera di kanan atas ✨
+    </p>
+  </main>
+
+  <!-- Bar 4 Mode Interaksi di Bagian Bawah -->
+  <nav class="mode-bar-wrap" aria-label="Mode Interaksi">
+    <div class="glass mode-bar">
+      <button type="button" class="mode-btn active" data-mode="cahaya">✋ Cahaya</button>
+      <button type="button" class="mode-btn" data-mode="bunga">✌️ Bunga</button>
+      <button type="button" class="mode-btn" data-mode="hati">🫰 Hati</button>
+      <button type="button" class="mode-btn" data-mode="lelah">✊ Lepas Lelah</button>
+    </div>
+  </nav>
+
+  <!-- Pojok Kiri Bawah: Pemutar MP3 Lokal Ringkas -->
+  <aside id="musicDock" class="glass music-dock" aria-label="Pemutar MP3 Lokal">
+    <div class="music-top">
+      <div class="music-track-info">
+        <span id="musicWaveDot" class="music-wave-dot"></span>
+        <span id="musicTrackName" class="music-track-name">TULUS – Diri (MP3)</span>
+      </div>
+      <button id="minimizeMusicBtn" type="button" class="music-min-btn">− Kecilkan</button>
+    </div>
+
+    <div class="music-controls">
+      <button id="mp3PlayBtn" type="button" class="mp3-play-btn">▶ Putar</button>
+      <input id="mp3VolSlider" class="mp3-vol" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Volume lagu" />
+      <button id="mp3PickBtn" type="button" class="mp3-pick-btn">📂 Pilih MP3</button>
+    </div>
+
+    <p id="musicNote" class="music-note">
+      Taruh <strong>diri.mp3</strong> di folder yang sama agar otomatis terputar saat layar disentuh, atau klik <strong>Pilih MP3</strong>.
+    </p>
+
+    <input id="mp3FileInput" type="file" accept="audio/*" class="hidden" />
+    <audio id="bgMusicEl" src="./diri.mp3" loop preload="auto"></audio>
+  </aside>
+
+  <!-- Pojok Kanan Bawah: Preview Kamera -->
+  <aside id="cameraDock" class="camera-dock hidden" aria-label="Preview Kamera">
+    <div id="cameraFrame" class="camera-frame">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <canvas id="overlayCanvas"></canvas>
+    </div>
+    <button id="hidePreviewBtn" type="button" class="glass cam-toggle-pill">Sembunyikan</button>
+  </aside>
+
+  <!-- Modal Personalisasi -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitleText">
+    <div class="glass modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitleText" class="modal-title">Personalisasi Ruang Peluk</h2>
+          <p class="modal-sub">Sesuaikan nama dan pesan penyemangat untuk pasanganmu</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="close-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="inputRecipient">Nama Pasangan</label>
+            <input id="inputRecipient" type="text" placeholder="Misal: KAMU / SAYANG" />
+          </div>
+          <div class="field">
+            <label for="inputSender">Nama Pengirim</label>
+            <input id="inputSender" type="text" placeholder="Misal: aku, yang selalu ada" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inputMessages">Daftar Pesan Penyemangat (1 pesan per baris)</label>
+          <textarea id="inputMessages" placeholder="Tulis satu pesan per baris..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="copyShareBtn" type="button" class="btn-small">🔗 Salin Link Personalisasi</button>
+        <div class="footer-right">
+          <button id="resetConfigBtn" type="button" class="btn-ghost">Reset</button>
+          <button id="saveConfigBtn" type="button" class="btn-save">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi Ringan -->
+  <div id="toastWrap" class="toast-wrap" aria-live="polite">
+    <div id="toastPill" class="glass toast-pill"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SAFE STORAGE WRAPPER
+      // =========================================================================
+      const STORAGE_KEY = 'ruang_peluk_ldr_clean_v1';
+      const safeStorage = {
+        get(key) {
+          try {
+            return window.localStorage ? window.localStorage.getItem(key) : null;
+          } catch (err) {
+            return null;
+          }
+        },
+        set(key, value) {
+          try {
+            if (window.localStorage) window.localStorage.setItem(key, value);
+          } catch (err) {}
+        },
+        remove(key) {
+          try {
+            if (window.localStorage) window.localStorage.removeItem(key);
+          } catch (err) {}
+        }
+      };
+
+      // =========================================================================
+      // 2. KONFIGURASI BAWAAN & PEMUATAN URL / STORAGE
+      // =========================================================================
+      const DEFAULT_CONFIG = {
+        recipient: 'NDUT',
+        sender: 'Random Guy',
+        messages: [
+          'Pelan-pelan aja ya. Nggak usah buru-buru merasa baik-baik saja, aku berusaha buat nemenin walaupun masih banyak kurang nya hehe.',
+          'Luka, hilanglah luka... peluk jauh buat tata, U Didd Veryy Welll.',
+          'Ndapapa beberapa momen kebelakang kerasa berat, taruh dulu bebannya bentar yaa. Biar Rilekss >_<.',
+          'Walaupun akku juga nda bisa selalu stand by 24/7, selalu ingat ya kalau tata nda sendiri ngelewatin ini.',
+          'Tarik napas pelan, hembuskan... nggak apa-apa kalau bahkan hari ini atau sekarang pun hanya bisa buat bertahan.',
+          'Pelukk Jauhhh.',
+          'Tata sangat berharga, tata juga berhak merasa lelah, dan tata berarti juga berhak mendapat tenang at least malam ini.',
+          'Take A Break dulu yaa. Besok kita coba lagi pelan-pelan.',
+          'Thank u yaa sudah berjuang sampe hari ini. Aku bangga banget sama kamu.',
+          'Aku harap ini bisa sedikit banyak membantu tata yaa.',
+          'I am always wish the best for you, Godd Bless yaa.'
+        ]
+      };
+
+      const MODE_META = {
+        cahaya: { icon: '✋', label: 'Cahaya' },
+        bunga:  { icon: '✌️', label: 'Bunga' },
+        hati:   { icon: '🫰', label: 'Hati' },
+        lelah:  { icon: '✊', label: 'Lepas Lelah' }
+      };
+
+      let config = {
+        recipient: DEFAULT_CONFIG.recipient,
+        sender: DEFAULT_CONFIG.sender,
+        messages: [...DEFAULT_CONFIG.messages]
+      };
+
+      let currentMessageIndex = 0;
+      let currentMode = 'cahaya';
+      let lastMessageCycleTime = 0;
+      let isMusicPlaying = false;
+
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const qTo = params.get('to');
+        const qFrom = params.get('from');
+        const qMsgs = params.get('msgs');
+
+        if (qTo || qFrom || qMsgs) {
+          const parsedMsgs = qMsgs
+            ? qMsgs.split('||').map((s) => s.trim()).filter(Boolean)
+            : [...DEFAULT_CONFIG.messages];
+          config = {
+            recipient: (qTo || DEFAULT_CONFIG.recipient).trim(),
+            sender: (qFrom !== null ? qFrom : DEFAULT_CONFIG.sender).trim(),
+            messages: parsedMsgs.length ? parsedMsgs : [...DEFAULT_CONFIG.messages]
+          };
+        } else {
+          const savedRaw = safeStorage.get(STORAGE_KEY);
+          if (savedRaw) {
+            const parsed = JSON.parse(savedRaw);
+            if (parsed && Array.isArray(parsed.messages) && parsed.messages.length > 0) {
+              config = {
+                recipient: (parsed.recipient || DEFAULT_CONFIG.recipient).trim(),
+                sender: (parsed.sender || DEFAULT_CONFIG.sender).trim(),
+                messages: parsed.messages.filter((m) => typeof m === 'string' && m.trim())
+              };
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Gagal membaca konfigurasi:', err);
+      }
+
+      // =========================================================================
+      // 3. REFERENSI DOM & UTILITAS UI
+      // =========================================================================
+      const messageCard = document.getElementById('messageCard');
+      const recipientLabel = document.getElementById('recipientLabel');
+      const comfortQuote = document.getElementById('comfortQuote');
+      const senderSignature = document.getElementById('senderSignature');
+      const helperHint = document.getElementById('helperHint');
+
+      const trackingStatusText = document.getElementById('trackingStatusText');
+      const liveDot = document.getElementById('liveDot');
+      const activeModeIcon = document.getElementById('activeModeIcon');
+      const activeModeText = document.getElementById('activeModeText');
+
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const audioToggleBtn = document.getElementById('audioToggleBtn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const cameraToggleBtn = document.getElementById('cameraToggleBtn');
+      const editBtn = document.getElementById('editBtn');
+
+      const musicDock = document.getElementById('musicDock');
+      const musicWaveDot = document.getElementById('musicWaveDot');
+      const musicTrackName = document.getElementById('musicTrackName');
+      const minimizeMusicBtn = document.getElementById('minimizeMusicBtn');
+      const mp3PlayBtn = document.getElementById('mp3PlayBtn');
+      const mp3VolSlider = document.getElementById('mp3VolSlider');
+      const mp3PickBtn = document.getElementById('mp3PickBtn');
+      const mp3FileInput = document.getElementById('mp3FileInput');
+      const bgMusicEl = document.getElementById('bgMusicEl');
+      const musicNote = document.getElementById('musicNote');
+
+      const cameraDock = document.getElementById('cameraDock');
+      const cameraFrame = document.getElementById('cameraFrame');
+      const cameraVideo = document.getElementById('cameraVideo');
+      const overlayCanvas = document.getElementById('overlayCanvas');
+      const hidePreviewBtn = document.getElementById('hidePreviewBtn');
+
+      const settingsModal = document.getElementById('settingsModal');
+      const inputRecipient = document.getElementById('inputRecipient');
+      const inputSender = document.getElementById('inputSender');
+      const inputMessages = document.getElementById('inputMessages');
+
+      const toastWrap = document.getElementById('toastWrap');
+      const toastPill = document.getElementById('toastPill');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        try {
+          toastPill.textContent = msg;
+          toastWrap.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastWrap.classList.remove('show'), 3000);
+        } catch (err) {}
+      }
+
+      let liveDotTimer = null;
+      function pulseLiveDot(isGold) {
+        try {
+          liveDot.classList.add('detected');
+          liveDot.classList.toggle('wave-gold', Boolean(isGold));
+          clearTimeout(liveDotTimer);
+          liveDotTimer = setTimeout(() => {
+            liveDot.classList.remove('detected', 'wave-gold');
+          }, 420);
+        } catch (err) {}
+      }
+
+      function formatRecipient(name) {
+        const clean = (name || DEFAULT_CONFIG.recipient).trim();
+        return /^untuk\s+/i.test(clean) ? clean.toUpperCase() : `UNTUK ${clean.toUpperCase()}`;
+      }
+
+      function formatSender(name) {
+        const clean = (name || '').trim();
+        if (!clean) return '';
+        return /^dari\s+/i.test(clean) ? clean : `Dari ${clean}`;
+      }
+
+      function renderMessage(animated) {
+        try {
+          const list = config.messages.length ? config.messages : DEFAULT_CONFIG.messages;
+          const quote = list[currentMessageIndex % list.length];
+          if (!animated) {
+            recipientLabel.textContent = formatRecipient(config.recipient);
+            comfortQuote.textContent = quote;
+            senderSignature.textContent = formatSender(config.sender);
+            return;
+          }
+          messageCard.classList.add('fading');
+          setTimeout(() => {
+            recipientLabel.textContent = formatRecipient(config.recipient);
+            comfortQuote.textContent = quote;
+            senderSignature.textContent = formatSender(config.sender);
+            messageCard.classList.remove('fading');
+          }, 220);
+        } catch (err) {}
+      }
+
+      function cycleMessage(force) {
+        const now = performance.now();
+        if (!force && now - lastMessageCycleTime < 3500) return;
+        lastMessageCycleTime = now;
+        const list = config.messages.length ? config.messages : DEFAULT_CONFIG.messages;
+        if (list.length > 1) {
+          currentMessageIndex = (currentMessageIndex + 1) % list.length;
+        }
+        renderMessage(true);
+        soundEngine.playChime(currentMode, true);
+      }
+
+      function setActiveMode(mode, withBurst) {
+        if (!MODE_META[mode]) return;
+        currentMode = mode;
+        document.querySelectorAll('.mode-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+        activeModeIcon.textContent = MODE_META[mode].icon;
+        activeModeText.textContent = MODE_META[mode].label;
+
+        if (withBurst) {
+          particleEngine.spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.52, mode, 18);
+          soundEngine.playChime(mode, true);
+          if (mode === 'lelah') {
+            showToast('Tarik napas pelan... hembuskan perlahan ya 🌿');
+          }
+        }
+      }
+
+      // =========================================================================
+      // 4. WEB AUDIO CHIME ENGINE (DENTINGAN LEMBUT PENENANG)
+      // =========================================================================
+      const soundEngine = (function () {
+        let audioCtx = null;
+        let enabled = true;
+        let lastChimeTime = 0;
+
+        const SCALES = {
+          cahaya: [523.25, 587.33, 659.25, 783.99, 880.0],
+          bunga:  [587.33, 659.25, 783.99, 880.0, 1046.5],
+          hati:   [440.0, 523.25, 659.25, 783.99, 987.77],
+          lelah:  [329.63, 392.0, 440.0, 523.25, 587.33]
+        };
+
+        function ensureContext() {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') {
+              audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+          } catch (err) {
+            return null;
+          }
+        }
+
+        function playChime(mode, isAccent) {
+          try {
+            if (!enabled) return;
+            const nowMs = performance.now();
+            if (!isAccent && nowMs - lastChimeTime < 150) return;
+            lastChimeTime = nowMs;
+
+            const ctx = ensureContext();
+            if (!ctx) return;
+
+            const notes = SCALES[mode] || SCALES.cahaya;
+            const freq = notes[Math.floor(Math.random() * notes.length)];
+            const now = ctx.currentTime;
+            const peak = (isMusicPlaying ? 0.022 : 0.052) * (isAccent ? 1.2 : 1);
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = mode === 'lelah' ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(peak, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + (isAccent ? 0.95 : 0.65));
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + (isAccent ? 1.0 : 0.7));
+          } catch (err) {}
+        }
+
+        function toggle() {
+          enabled = !enabled;
+          try {
+            iconSoundOn.classList.toggle('hidden', !enabled);
+            iconSoundOff.classList.toggle('hidden', enabled);
+            audioToggleBtn.classList.toggle('active-state', enabled);
+            showToast(enabled ? 'Dentingan lembut aktif 🔔' : 'Dentingan lembut dimatikan 🔇');
+          } catch (err) {}
+        }
+
+        return { playChime, toggle };
+      })();
+
+      // =========================================================================
+      // 5. PEMUTAR MP3 LOKAL (RINGKAS, FADE-IN HALUS, AUTOPLAY DI KETUKAN PERTAMA)
+      // =========================================================================
+      const mp3Player = (function () {
+        let minimized = false;
+        let objectUrl = null;
+        let hasUserPaused = false;
+        let autoTried = false;
+        let defaultFileMissing = false;
+        let hasCustomFile = false;
+        let fadeTimer = null;
+
+        function syncPlayUI() {
+          isMusicPlaying = !bgMusicEl.paused && !bgMusicEl.ended;
+          mp3PlayBtn.textContent = isMusicPlaying ? '⏸ Jeda' : '▶ Putar';
+          musicWaveDot.classList.toggle('playing', isMusicPlaying);
+        }
+
+        function fadeInTo(targetVol) {
+          clearInterval(fadeTimer);
+          let v = 0.05;
+          bgMusicEl.volume = v;
+          fadeTimer = setInterval(() => {
+            v = Math.min(targetVol, v + 0.05);
+            bgMusicEl.volume = v;
+            if (v >= targetVol) clearInterval(fadeTimer);
+          }, 70);
+        }
+
+        function play(withFade, isManual) {
+          try {
+            const targetVol = parseFloat(mp3VolSlider.value) || 0.7;
+            if (withFade) {
+              bgMusicEl.volume = 0.05;
+            } else {
+              bgMusicEl.volume = targetVol;
+            }
+
+            const p = bgMusicEl.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                hasUserPaused = false;
+                if (withFade) fadeInTo(targetVol);
+                syncPlayUI();
+                musicNote.classList.add('hidden');
+                if (isManual) showToast(`Memutar: ${musicTrackName.textContent} 🎵`);
+              }).catch(() => {
+                syncPlayUI();
+                if (isManual) {
+                  showToast('File diri.mp3 belum ada di folder ini. Klik "📂 Pilih MP3" untuk memilih lagu.');
+                }
+              });
+            }
+          } catch (err) {
+            if (isManual) showToast('Gagal memutar MP3. Coba pilih file lewat "📂 Pilih MP3".');
+          }
+        }
+
+        function pause() {
+          try {
+            clearInterval(fadeTimer);
+            hasUserPaused = true;
+            bgMusicEl.pause();
+            syncPlayUI();
+          } catch (err) {}
+        }
+
+        function togglePlay() {
+          if (bgMusicEl.paused) {
+            if (defaultFileMissing && !hasCustomFile) {
+              mp3FileInput.click();
+              return;
+            }
+            play(false, true);
+          } else {
+            pause();
+          }
+        }
+
+        // Mencoba memutar diri.mp3 secara otomatis pada sentuhan pertama jika file ada di folder
+        function tryAutoStartOnGesture() {
+          if (autoTried || hasUserPaused || isMusicPlaying || (defaultFileMissing && !hasCustomFile)) return;
+          autoTried = true;
+          play(true, false);
+        }
+
+        function loadLocalFile(file) {
+          try {
+            if (!file) return;
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            objectUrl = URL.createObjectURL(file);
+            hasCustomFile = true;
+            defaultFileMissing = false;
+
+            const cleanName = file.name.replace(/\.[^/.]+$/, '') || 'Lagu Lokal';
+            musicTrackName.textContent = cleanName;
+            bgMusicEl.src = objectUrl;
+            bgMusicEl.load();
+            play(true, true);
+          } catch (err) {
+            showToast('Gagal memuat file MP3 yang dipilih.');
+          }
+        }
+
+        function setMinimized(val) {
+          minimized = Boolean(val);
+          musicDock.classList.toggle('minimized', minimized);
+          minimizeMusicBtn.textContent = minimized ? '+ Buka' : '− Kecilkan';
+          musicToggleBtn.classList.toggle('active-state', !minimized);
+        }
+
+        // Tangani jika file ./diri.mp3 belum ada di folder
+        bgMusicEl.addEventListener('error', () => {
+          if (!hasCustomFile) {
+            defaultFileMissing = true;
+            syncPlayUI();
+          }
+        });
+
+        bgMusicEl.addEventListener('play', syncPlayUI);
+        bgMusicEl.addEventListener('pause', syncPlayUI);
+        bgMusicEl.addEventListener('ended', syncPlayUI);
+
+        mp3PlayBtn.addEventListener('click', togglePlay);
+        mp3PickBtn.addEventListener('click', () => mp3FileInput.click());
+        mp3FileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) loadLocalFile(file);
+        });
+        mp3VolSlider.addEventListener('input', () => {
+          clearInterval(fadeTimer);
+          bgMusicEl.volume = parseFloat(mp3VolSlider.value) || 0.7;
+        });
+
+        minimizeMusicBtn.addEventListener('click', () => setMinimized(!minimized));
+        musicToggleBtn.addEventListener('click', () => setMinimized(!minimized));
+
+        return { tryAutoStartOnGesture };
+      })();
+
+      // =========================================================================
+      // 6. CANVAS 2D PARTICLE ENGINE (RINGAN & HALUS DENGAN SPRITE CACHE)
+      // =========================================================================
+      const particleEngine = (function () {
+        const canvas = document.getElementById('sceneCanvas');
+        let ctx = null;
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = 1;
+        let rafId = null;
+        let initialized = false;
+
+        const particles = [];
+        const ambientOrbs = [];
+        const glowSpriteCache = Object.create(null);
+        const MAX_PARTICLES = 110;
+
+        const PALETTES = {
+          cahaya: ['#fde68a', '#fbbf24', '#fffbeb', '#fcd34d', '#fdba74'],
+          bunga:  ['#f9a8d4', '#fbcfe8', '#fda4af', '#ddd6fe', '#fef08a'],
+          hati:   ['#fb7185', '#f472b6', '#fda4af', '#f9a8d4', '#fde68a'],
+          lelah:  ['#67e8f9', '#a5b4fc', '#99f6e4', '#c4b5fd', '#bae6fd']
+        };
+
+        function rand(min, max) {
+          return min + Math.random() * (max - min);
+        }
+
+        function pick(arr) {
+          return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function getGlowSprite(color) {
+          if (glowSpriteCache[color]) return glowSpriteCache[color];
+          const size = 32;
+          const off = document.createElement('canvas');
+          off.width = size;
+          off.height = size;
+          const octx = off.getContext('2d');
+          const half = size * 0.5;
+          const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.35, color);
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          octx.fillStyle = grad;
+          octx.fillRect(0, 0, size, size);
+          glowSpriteCache[color] = off;
+          return off;
+        }
+
+        function resize() {
+          try {
+            if (!canvas) return;
+            width = window.innerWidth || 800;
+            height = window.innerHeight || 600;
+            dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            canvas.style.width = `${width}px`;
+            canvas.style.height = `${height}px`;
+            if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          } catch (err) {}
+        }
+
+        function seedAmbientOrbs() {
+          ambientOrbs.length = 0;
+          const count = Math.min(18, Math.max(10, Math.floor((width * height) / 70000)));
+          for (let i = 0; i < count; i++) {
+            ambientOrbs.push({
+              x: rand(0, width),
+              y: rand(0, height),
+              r: rand(1.2, 2.6),
+              vx: rand(-0.12, 0.12),
+              vy: rand(-0.2, -0.05),
+              alpha: rand(0.2, 0.55),
+              phase: rand(0, Math.PI * 2),
+              color: Math.random() > 0.35 ? '#fde68a' : '#f9a8d4'
+            });
+          }
+        }
+
+        function spawnParticle(x, y, mode, scale = 1) {
+          try {
+            const safeMode = PALETTES[mode] ? mode : 'cahaya';
+            const palette = PALETTES[safeMode];
+            const angle = rand(0, Math.PI * 2);
+            const speed = safeMode === 'lelah' ? rand(0.35, 1.25) : rand(0.55, 2.2);
+
+            particles.push({
+              x: x + rand(-8, 8),
+              y: y + rand(-8, 8),
+              vx: Math.cos(angle) * speed * (safeMode === 'hati' ? 0.65 : 1),
+              vy: Math.sin(angle) * speed - (safeMode === 'hati' ? rand(0.9, 1.7) : safeMode === 'bunga' ? rand(-0.2, 0.45) : rand(0.25, 0.85)),
+              size: (safeMode === 'cahaya' ? rand(2.5, 5.8) : safeMode === 'bunga' ? rand(5.5, 9.8) : safeMode === 'hati' ? rand(6.2, 11.5) : rand(4.5, 9.5)) * scale,
+              color: pick(palette),
+              mode: safeMode,
+              life: 0,
+              maxLife: safeMode === 'lelah' ? rand(58, 92) : rand(46, 78),
+              rotation: rand(0, Math.PI * 2),
+              vRot: rand(-0.05, 0.05),
+              swayPhase: rand(0, Math.PI * 2),
+              swayAmp: rand(0.25, 0.85),
+              isRing: false
+            });
+
+            if (particles.length > MAX_PARTICLES) {
+              particles.splice(0, particles.length - MAX_PARTICLES);
+            }
+          } catch (err) {}
+        }
+
+        function spawnBurst(x, y, mode, count = 14) {
+          try {
+            const safeMode = PALETTES[mode] ? mode : 'cahaya';
+            const total = Math.max(4, Math.min(20, count));
+            for (let i = 0; i < total; i++) {
+              spawnParticle(x, y, safeMode, rand(0.85, 1.2));
+            }
+            particles.push({
+              x,
+              y,
+              vx: 0,
+              vy: 0,
+              size: safeMode === 'lelah' ? 14 : 10,
+              growRate: safeMode === 'lelah' ? 2.1 : 1.7,
+              color: pick(PALETTES[safeMode]),
+              mode: safeMode,
+              life: 0,
+              maxLife: safeMode === 'lelah' ? 50 : 36,
+              rotation: 0,
+              vRot: 0,
+              swayPhase: 0,
+              swayAmp: 0,
+              isRing: true
+            });
+          } catch (err) {}
+        }
+
+        function drawHeart(c, size) {
+          const s = size * 0.55;
+          c.beginPath();
+          c.moveTo(0, s * 0.35);
+          c.bezierCurveTo(0, -s * 0.45, -s * 1.15, -s * 0.45, -s * 1.15, s * 0.25);
+          c.bezierCurveTo(-s * 1.15, s * 0.85, -s * 0.35, s * 1.25, 0, s * 1.55);
+          c.bezierCurveTo(s * 0.35, s * 1.25, s * 1.15, s * 0.85, s * 1.15, s * 0.25);
+          c.bezierCurveTo(s * 1.15, -s * 0.45, 0, -s * 0.45, 0, s * 0.35);
+          c.closePath();
+          c.fill();
+        }
+
+        function drawPetal(c, size) {
+          c.beginPath();
+          c.ellipse(0, 0, size * 0.72, size * 0.38, 0, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        function renderFrame() {
+          rafId = requestAnimationFrame(renderFrame);
+          if (document.hidden || !ctx) return;
+
+          ctx.clearRect(0, 0, width, height);
+
+          const t = performance.now() * 0.0015;
+          for (let i = 0; i < ambientOrbs.length; i++) {
+            const o = ambientOrbs[i];
+            o.x += o.vx;
+            o.y += o.vy;
+            if (o.y < -10) o.y = height + 10;
+            if (o.x < -10) o.x = width + 10;
+            if (o.x > width + 10) o.x = -10;
+
+            ctx.globalAlpha = o.alpha * (0.65 + 0.35 * Math.sin(t + o.phase));
+            ctx.fillStyle = o.color;
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.life++;
+            if (p.life >= p.maxLife) {
+              particles.splice(i, 1);
+              continue;
+            }
+
+            const progress = p.life / p.maxLife;
+            const fadeIn = Math.min(1, p.life / 8);
+            const alpha = fadeIn * (1 - progress);
+
+            if (p.isRing) {
+              p.size += p.growRate;
+              ctx.globalAlpha = alpha * 0.42;
+              ctx.strokeStyle = p.color;
+              ctx.lineWidth = p.mode === 'lelah' ? 2 : 1.4;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+              ctx.stroke();
+              continue;
+            }
+
+            p.x += p.vx + Math.sin(p.life * 0.07 + p.swayPhase) * p.swayAmp * 0.35;
+            p.y += p.vy;
+            p.vx *= 0.985;
+            p.vy *= 0.985;
+            p.rotation += p.vRot;
+
+            if (p.mode === 'bunga') p.vy += 0.018;
+            else if (p.mode === 'hati' || p.mode === 'lelah') p.vy -= 0.014;
+
+            ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.92));
+
+            if (p.mode === 'cahaya' || p.mode === 'lelah') {
+              const glowR = p.size * (p.mode === 'lelah' ? 2.4 : 2.1);
+              const sprite = getGlowSprite(p.color);
+              ctx.drawImage(sprite, p.x - glowR, p.y - glowR, glowR * 2, glowR * 2);
+            } else {
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rotation);
+              ctx.fillStyle = p.color;
+              if (p.mode === 'bunga') drawPetal(ctx, p.size);
+              else drawHeart(ctx, p.size);
+              ctx.restore();
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        function init() {
+          if (initialized || !canvas) return;
+          ctx = canvas.getContext('2d', { alpha: true });
+          if (!ctx) return;
+          initialized = true;
+          resize();
+          seedAmbientOrbs();
+
+          let resizeDebounce = null;
+          window.addEventListener('resize', () => {
+            clearTimeout(resizeDebounce);
+            resizeDebounce = setTimeout(() => {
+              resize();
+              seedAmbientOrbs();
+            }, 120);
+          });
+
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(renderFrame);
+        }
+
+        return { init, spawnParticle, spawnBurst };
+      })();
+
+      // =========================================================================
+      // 7. DUAL-ENGINE CAMERA TRACKING (OPTIK MURNI + MEDIAPIPE AI DI HTTPS)
+      // =========================================================================
+      const cameraEngine = (function () {
+        let active = false;
+        let previewVisible = true;
+        let stream = null;
+        let rafId = null;
+        let overlayCtx = null;
+        let overlayW = 164;
+        let overlayH = 123;
+
+        const MW = 64;
+        const MH = 48;
+        const mCanvas = document.createElement('canvas');
+        mCanvas.width = MW;
+        mCanvas.height = MH;
+        const mCtx = mCanvas.getContext('2d', { willReadFrequently: true });
+        let prevData = null;
+        const smooth = { x: 0.5, y: 0.5, init: false };
+        let lastMotionTime = 0;
+        let lastAiTime = 0;
+        let lastBurstTime = 0;
+
+        let mpHands = null;
+        let mpReady = false;
+        let mpBusy = false;
+        let mpAttempted = false;
+        let candGesture = null;
+        let candFrames = 0;
+        let lastSwitch = 0;
+        let prevPalmX = null;
+        let waveAccum = 0;
+
+        const CONNECTIONS = [
+          [0,1],[1,2],[2,3],[3,4],
+          [0,5],[5,6],[6,7],[7,8],
+          [5,9],[9,10],[10,11],[11,12],
+          [9,13],[13,14],[14,15],[15,16],
+          [13,17],[17,18],[18,19],[19,20],
+          [0,17]
+        ];
+
+        function syncOverlaySize() {
+          try {
+            const rect = cameraFrame.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              overlayW = Math.round(rect.width);
+              overlayH = Math.round(rect.height);
+              overlayCanvas.width = overlayW;
+              overlayCanvas.height = overlayH;
+            }
+          } catch (err) {}
+        }
+
+        function dist2D(a, b) {
+          return Math.hypot(a.x - b.x, a.y - b.y);
+        }
+
+        function classifyGesture(lm) {
+          const wrist = lm[0];
+          const palmLen = dist2D(wrist, lm[9]) || 0.14;
+          const idxOpen = dist2D(lm[8], wrist) > dist2D(lm[6], wrist) * 1.07;
+          const midOpen = dist2D(lm[12], wrist) > dist2D(lm[10], wrist) * 1.07;
+          const rngOpen = dist2D(lm[16], wrist) > dist2D(lm[14], wrist) * 1.07;
+          const pnkOpen = dist2D(lm[20], wrist) > dist2D(lm[18], wrist) * 1.07;
+          const thmOpen = dist2D(lm[4], lm[17]) > dist2D(lm[3], lm[17]) * 1.04;
+
+          if (dist2D(lm[4], lm[8]) / palmLen < 0.34 && !rngOpen && !pnkOpen) return 'hati';
+          if (idxOpen && midOpen && !rngOpen && !pnkOpen) return 'bunga';
+          if (!idxOpen && !midOpen && !rngOpen && !pnkOpen) return 'lelah';
+          if ([thmOpen, idxOpen, midOpen, rngOpen, pnkOpen].filter(Boolean).length >= 4) return 'cahaya';
+          return null;
+        }
+
+        function onAIResults(results) {
+          if (!active || !overlayCtx) return;
+          overlayCtx.clearRect(0, 0, overlayW, overlayH);
+
+          if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+            const lm = results.multiHandLandmarks[0];
+            overlayCtx.strokeStyle = 'rgba(253, 230, 138, 0.85)';
+            overlayCtx.lineWidth = 2;
+            overlayCtx.beginPath();
+            for (let i = 0; i < CONNECTIONS.length; i++) {
+              const [a, b] = CONNECTIONS[i];
+              overlayCtx.moveTo((1 - lm[a].x) * overlayW, lm[a].y * overlayH);
+              overlayCtx.lineTo((1 - lm[b].x) * overlayW, lm[b].y * overlayH);
+            }
+            overlayCtx.stroke();
+
+            const tx = 1 - lm[9].x;
+            const ty = lm[9].y;
+            smooth.x = smooth.init ? smooth.x + (tx - smooth.x) * 0.35 : tx;
+            smooth.y = smooth.init ? smooth.y + (ty - smooth.y) * 0.35 : ty;
+            smooth.init = true;
+
+            const sx = smooth.x * window.innerWidth;
+            const sy = smooth.y * window.innerHeight;
+            pulseLiveDot(false);
+
+            const g = classifyGesture(lm);
+            const now = performance.now();
+            if (g) {
+              if (g === candGesture) candFrames++;
+              else { candGesture = g; candFrames = 1; }
+              if (candFrames >= 4 && g !== currentMode && now - lastSwitch > 900) {
+                lastSwitch = now;
+                setActiveMode(g, true);
+              }
+            }
+
+            if (prevPalmX !== null) {
+              const dx = Math.abs(tx - prevPalmX);
+              if (dx > 0.018) waveAccum += dx;
+            }
+            prevPalmX = tx;
+            waveAccum *= 0.85;
+
+            if (waveAccum > 0.32 && now - lastBurstTime > 450) {
+              waveAccum = 0;
+              lastBurstTime = now;
+              pulseLiveDot(true);
+              particleEngine.spawnBurst(sx, sy, currentMode, 16);
+              cycleMessage(false);
+            } else {
+              particleEngine.spawnParticle(sx, sy, currentMode, 1.05);
+            }
+          } else {
+            candFrames = 0;
+            prevPalmX = null;
+          }
+        }
+
+        function tryLazyLoadMediaPipe() {
+          if (mpAttempted) return;
+          mpAttempted = true;
+          try {
+            const proto = window.location.protocol;
+            if (proto !== 'http:' && proto !== 'https:') return;
+
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js';
+            script.crossOrigin = 'anonymous';
+            script.async = true;
+            script.onload = function () {
+              try {
+                if (!active || typeof window.Hands === 'undefined') return;
+                mpHands = new window.Hands({
+                  locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+                });
+                mpHands.setOptions({
+                  maxNumHands: 1,
+                  modelComplexity: 0,
+                  minDetectionConfidence: 0.6,
+                  minTrackingConfidence: 0.52
+                });
+                mpHands.onResults((res) => {
+                  if (!mpReady && active) {
+                    mpReady = true;
+                    trackingStatusText.textContent = '✨ AI Tangan Aktif';
+                    showToast('AI pelacak gestur tangan aktif ✨');
+                  }
+                  onAIResults(res);
+                });
+              } catch (e) {}
+            };
+            document.body.appendChild(script);
+          } catch (err) {}
+        }
+
+        function processOpticalMotion(now) {
+          if (!mCtx || !overlayCtx || cameraVideo.readyState < 2) return;
+          mCtx.drawImage(cameraVideo, 0, 0, MW, MH);
+          const curr = mCtx.getImageData(0, 0, MW, MH).data;
+          if (!prevData) {
+            prevData = new Uint8ClampedArray(curr);
+            return;
+          }
+
+          let sumX = 0;
+          let sumY = 0;
+          let totalW = 0;
+          let count = 0;
+
+          for (let y = 1; y < MH - 1; y++) {
+            for (let x = 1; x < MW - 1; x++) {
+              const idx = (y * MW + x) * 4;
+              const diff =
+                Math.abs(curr[idx] - prevData[idx]) +
+                Math.abs(curr[idx + 1] - prevData[idx + 1]) +
+                Math.abs(curr[idx + 2] - prevData[idx + 2]);
+              if (diff > 65) {
+                const weight = Math.min(diff, 255);
+                sumX += x * weight;
+                sumY += y * weight;
+                totalW += weight;
+                count++;
+              }
+            }
+          }
+          prevData.set(curr);
+
+          overlayCtx.clearRect(0, 0, overlayW, overlayH);
+
+          if (count >= 12 && totalW > 0) {
+            const mx = 1 - (sumX / totalW) / MW;
+            const my = (sumY / totalW) / MH;
+            smooth.x = smooth.init ? smooth.x + (mx - smooth.x) * 0.36 : mx;
+            smooth.y = smooth.init ? smooth.y + (my - smooth.y) * 0.36 : my;
+            smooth.init = true;
+
+            const intensity = count / (MW * MH);
+            const hx = smooth.x * overlayW;
+            const hy = smooth.y * overlayH;
+            const r = Math.min(26, 11 + intensity * 100);
+
+            overlayCtx.fillStyle = 'rgba(52, 211, 153, 0.55)';
+            overlayCtx.beginPath();
+            overlayCtx.arc(hx, hy, r, 0, Math.PI * 2);
+            overlayCtx.fill();
+
+            const sx = smooth.x * window.innerWidth;
+            const sy = smooth.y * window.innerHeight;
+            const emit = Math.min(3, Math.max(1, Math.round(intensity * 26)));
+            for (let i = 0; i < emit; i++) {
+              particleEngine.spawnParticle(sx, sy, currentMode, 1.1);
+            }
+
+            if (intensity > 0.085 && now - lastBurstTime > 450) {
+              lastBurstTime = now;
+              pulseLiveDot(true);
+              particleEngine.spawnBurst(sx, sy, currentMode, 14);
+              cycleMessage(false);
+            } else {
+              pulseLiveDot(false);
+            }
+          }
+        }
+
+        function tick(now) {
+          if (!active) return;
+          rafId = requestAnimationFrame(tick);
+          if (document.hidden) return;
+
+          if (mpHands && !mpBusy && cameraVideo.readyState >= 2) {
+            if (now - lastAiTime >= 50) {
+              lastAiTime = now;
+              mpBusy = true;
+              mpHands.send({ image: cameraVideo })
+                .catch(() => {
+                  mpHands = null;
+                  mpReady = false;
+                  trackingStatusText.textContent = '👋 Deteksi Gerak Aktif';
+                })
+                .finally(() => { mpBusy = false; });
+            }
+          } else if (!mpReady && now - lastMotionTime >= 66) {
+            lastMotionTime = now;
+            processOpticalMotion(now);
+          }
+        }
+
+        async function start() {
+          try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+              showToast('Browser tidak mendukung kamera. Gunakan sentuhan layar ✨');
+              return;
+            }
+            overlayCtx = overlayCanvas.getContext('2d');
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 20, max: 24 } },
+              audio: false
+            });
+            cameraVideo.srcObject = stream;
+            await cameraVideo.play();
+
+            active = true;
+            prevData = null;
+            smooth.init = false;
+            cameraDock.classList.remove('hidden');
+            syncOverlaySize();
+            window.addEventListener('resize', syncOverlaySize);
+            cameraToggleBtn.classList.add('active-state');
+            trackingStatusText.textContent = mpReady ? '✨ AI Tangan Aktif' : '👋 Deteksi Gerak Aktif';
+            helperHint.textContent = 'Lambaikan tangan di depan kamera atau usap layar ✨';
+            showToast('Kamera aktif! Coba lambaikan tanganmu pelan-pelan 👋');
+
+            cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(tick);
+            tryLazyLoadMediaPipe();
+          } catch (err) {
+            stop();
+            showToast('Izin kamera ditolak atau tidak tersedia. Mode sentuh tetap aktif ✨');
+          }
+        }
+
+        function stop() {
+          active = false;
+          cancelAnimationFrame(rafId);
+          window.removeEventListener('resize', syncOverlaySize);
+          try {
+            if (stream) {
+              stream.getTracks().forEach((t) => t.stop());
+              stream = null;
+            }
+            cameraVideo.srcObject = null;
+            if (overlayCtx) overlayCtx.clearRect(0, 0, overlayW, overlayH);
+          } catch (err) {}
+          cameraDock.classList.add('hidden');
+          cameraToggleBtn.classList.remove('active-state');
+          trackingStatusText.textContent = '👆 Mode Sentuh Layar';
+          helperHint.textContent = 'Sentuh atau usap layar di mana saja untuk memunculkan cahaya hangat, atau nyalakan ikon kamera di kanan atas ✨';
+        }
+
+        function toggle() {
+          if (active) stop();
+          else start();
+        }
+
+        function togglePreview() {
+          previewVisible = !previewVisible;
+          cameraFrame.classList.toggle('hidden', !previewVisible);
+          hidePreviewBtn.textContent = previewVisible ? 'Sembunyikan' : 'Tampilkan Kamera';
+          if (previewVisible) syncOverlaySize();
+        }
+
+        return { toggle, togglePreview };
+      })();
+
+      // =========================================================================
+      // 8. INTERAKSI SENTUH / MOUSE DI LAYAR
+      // =========================================================================
+      function isInteractiveTarget(target) {
+        return Boolean(target && target.closest && target.closest('button, a, input, textarea, .music-dock, .camera-dock, .modal-card'));
+      }
+
+      let lastMoveSpawn = 0;
+
+      window.addEventListener('mousedown', (e) => {
+        mp3Player.tryAutoStartOnGesture();
+        if (isInteractiveTarget(e.target)) return;
+        particleEngine.spawnBurst(e.clientX, e.clientY, currentMode, 12);
+        soundEngine.playChime(currentMode, false);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (isInteractiveTarget(e.target)) return;
+        const now = performance.now();
+        if (now - lastMoveSpawn < 38) return;
+        lastMoveSpawn = now;
+        particleEngine.spawnParticle(e.clientX, e.clientY, currentMode, 0.95);
+      }, { passive: true });
+
+      window.addEventListener('touchstart', (e) => {
+        mp3Player.tryAutoStartOnGesture();
+        if (isInteractiveTarget(e.target) || !e.touches.length) return;
+        const t = e.touches[0];
+        particleEngine.spawnBurst(t.clientX, t.clientY, currentMode, 12);
+        soundEngine.playChime(currentMode, false);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (isInteractiveTarget(e.target) || !e.touches.length) return;
+        const now = performance.now();
+        if (now - lastMoveSpawn < 38) return;
+        lastMoveSpawn = now;
+        const t = e.touches[0];
+        particleEngine.spawnParticle(t.clientX, t.clientY, currentMode, 1.0);
+      }, { passive: true });
+
+      // =========================================================================
+      // 9. EVENT LISTENER TOMBOL UI & MODAL PERSONALISASI
+      // =========================================================================
+      document.getElementById('nextMessageBtn').addEventListener('click', () => {
+        mp3Player.tryAutoStartOnGesture();
+        particleEngine.spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.5, currentMode, 14);
+        cycleMessage(true);
+      });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mp3Player.tryAutoStartOnGesture();
+          setActiveMode(btn.dataset.mode, true);
+        });
+      });
+
+      audioToggleBtn.addEventListener('click', () => soundEngine.toggle());
+      cameraToggleBtn.addEventListener('click', () => cameraEngine.toggle());
+      hidePreviewBtn.addEventListener('click', () => cameraEngine.togglePreview());
+
+      function openSettings() {
+        inputRecipient.value = config.recipient || DEFAULT_CONFIG.recipient;
+        inputSender.value = config.sender || '';
+        inputMessages.value = (config.messages || DEFAULT_CONFIG.messages).join('\n');
+        settingsModal.classList.remove('hidden');
+      }
+
+      function readModalData() {
+        const lines = inputMessages.value
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
+        return {
+          recipient: inputRecipient.value.trim() || DEFAULT_CONFIG.recipient,
+          sender: inputSender.value.trim(),
+          messages: lines.length ? lines : [...DEFAULT_CONFIG.messages]
+        };
+      }
+
+      editBtn.addEventListener('click', openSettings);
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+      });
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.add('hidden');
+      });
+
+      document.getElementById('saveConfigBtn').addEventListener('click', () => {
+        config = readModalData();
+        currentMessageIndex = 0;
+        safeStorage.set(STORAGE_KEY, JSON.stringify(config));
+        renderMessage(true);
+        settingsModal.classList.add('hidden');
+        showToast('Personalisasi berhasil disimpan ✨');
+      });
+
+      document.getElementById('resetConfigBtn').addEventListener('click', () => {
+        config = {
+          recipient: DEFAULT_CONFIG.recipient,
+          sender: DEFAULT_CONFIG.sender,
+          messages: [...DEFAULT_CONFIG.messages]
+        };
+        currentMessageIndex = 0;
+        safeStorage.remove(STORAGE_KEY);
+        renderMessage(false);
+        openSettings();
+        showToast('Dikembalikan ke pengaturan bawaan');
+      });
+
+      document.getElementById('copyShareBtn').addEventListener('click', () => {
+        const data = readModalData();
+        const params = new URLSearchParams();
+        params.set('to', data.recipient);
+        params.set('from', data.sender);
+        params.set('msgs', data.messages.join('||'));
+
+        const base = window.location.href.split('#')[0].split('?')[0];
+        const shareUrl = `${base}?${params.toString()}`;
+
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          if (window.location.protocol === 'file:') {
+            showToast('Link disalin! Upload file HTML + diri.mp3 ke Netlify Drop / GitHub Pages agar bisa dibuka doi.');
+          } else {
+            showToast('Link personalisasi berhasil disalin! 🔗');
+          }
+        } catch (err) {
+          showToast('Gagal menyalin link.');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // =========================================================================
+      // 10. INISIALISASI AKHIR
+      // =========================================================================
+      renderMessage(false);
+      particleEngine.init();
+    })();
+  </script>
+</body>
+</html>
